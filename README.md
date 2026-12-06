@@ -71,6 +71,13 @@ strings, snapshot ids like `20261122T043201Z-ffc3be` and Minecraft's
 `new Date`, which disagree across engines. `ApiError` carries the body's
 `code` when the server sends one.
 
+Theme tokens meet WCAG AA in both themes and every `data-hue`: 4.5:1 for
+text and 3:1 for controls, focus rings and chart marks.
+`tests/contrast.test.ts` reads the tokens from `src/styles.css` and checks
+each pair listed in `tests/contrast-pairs.ts`. When a component paints a new
+token combination, add it there. The yellow app's primary is a dark ochre,
+not Flexoki yellow, because yellow is unreadable as text.
+
 Import the stylesheet once; the starter's own CSS is only the import and an
 `@source` directive. All theme decisions belong in shell, not app CSS. Pair `font-mono` with `text-xs` or `text-sm`. Supply data and app navigation to AppShell (`searchPlaceholder` names what the command palette finds); it has
 no hostname or service inventory built in. QueryError accepts any error and
@@ -160,7 +167,9 @@ separate surfaces. Detail rows are 36px on desktop and 44px below sm.
 The UI files are generated Base UI Rhea components. Adaptations are relative
 imports, the local clsx/tailwind-merge helper, pointer cursors on interactive
 items, transparent dialog overlays, the shared Sonner theme and synchronous
-use-mobile. Flexoki, Geist, the radius scale and data-hue remain centralized.
+use-mobile. For contrast, unchecked checkboxes have a muted-foreground border,
+unchecked switches a muted-foreground track, primary hovers mix 10% toward
+the foreground instead of fading, and dark destructive tints are 10%. Flexoki, Geist, the radius scale and data-hue remain centralized.
 
 Use `Page viewport` for workspaces such as a console: it fills the space below the sticky 48px entity bar. Its content must use `min-h-0` and scroll internally; ordinary pages retain the shared 5xl content column.
 

@@ -78,7 +78,10 @@
  * Per-app hue. Set data-hue on <html> to one of re, or, ye, gr, cy, bl, pu
  * or ma; it colours the primary action and the chart scale. Without it the
  * shell is monochrome. Light themes use the 600 value, dark themes the 400
- * value, as the Flexoki guide recommends.
+ * value, as the Flexoki guide recommends, except where that step fails WCAG
+ * AA as text or under the button label: orange, yellow, green and cyan use
+ * 700 in light (yellow a little darker), red and blue use 300 in dark.
+ * tests/contrast.test.ts checks every hue in both themes.
  */
 :root {
   --hue-light: var(--flexoki-black);
@@ -94,7 +97,7 @@
 
 :root[data-hue="re"] {
   --hue-light: var(--flexoki-red-600);
-  --hue-dark: var(--flexoki-red-400);
+  --hue-dark: var(--flexoki-red-300);
   --hue-200: var(--flexoki-red-200);
   --hue-300: var(--flexoki-red-300);
   --hue-400: var(--flexoki-red-400);
@@ -105,7 +108,7 @@
 }
 
 :root[data-hue="or"] {
-  --hue-light: var(--flexoki-orange-600);
+  --hue-light: var(--flexoki-orange-700);
   --hue-dark: var(--flexoki-orange-400);
   --hue-200: var(--flexoki-orange-200);
   --hue-300: var(--flexoki-orange-300);
@@ -117,7 +120,12 @@
 }
 
 :root[data-hue="ye"] {
-  --hue-light: var(--flexoki-yellow-600);
+  /* Yellow 700 is 4.3:1 as text on the page; a quarter of 800 lifts it past 4.5. */
+  --hue-light: color-mix(
+    in oklab,
+    var(--flexoki-yellow-700) 75%,
+    var(--flexoki-yellow-800)
+  );
   --hue-dark: var(--flexoki-yellow-400);
   --hue-200: var(--flexoki-yellow-200);
   --hue-300: var(--flexoki-yellow-300);
@@ -129,7 +137,7 @@
 }
 
 :root[data-hue="gr"] {
-  --hue-light: var(--flexoki-green-600);
+  --hue-light: var(--flexoki-green-700);
   --hue-dark: var(--flexoki-green-400);
   --hue-200: var(--flexoki-green-200);
   --hue-300: var(--flexoki-green-300);
@@ -141,7 +149,7 @@
 }
 
 :root[data-hue="cy"] {
-  --hue-light: var(--flexoki-cyan-600);
+  --hue-light: var(--flexoki-cyan-700);
   --hue-dark: var(--flexoki-cyan-400);
   --hue-200: var(--flexoki-cyan-200);
   --hue-300: var(--flexoki-cyan-300);
@@ -154,7 +162,7 @@
 
 :root[data-hue="bl"] {
   --hue-light: var(--flexoki-blue-600);
-  --hue-dark: var(--flexoki-blue-400);
+  --hue-dark: var(--flexoki-blue-300);
   --hue-200: var(--flexoki-blue-200);
   --hue-300: var(--flexoki-blue-300);
   --hue-400: var(--flexoki-blue-400);
@@ -192,6 +200,10 @@
  * Semantic tokens. Neutrals follow the Flexoki base mapping:
  * light bg paper, bg-2 50, ui 100, ui-2 150, ui-3 200, tx-3 300, tx-2 600, tx black;
  * dark  bg black, bg-2 950, ui 900, ui-2 850, ui-3 800, tx-3 700, tx-2 500, tx 200.
+ * Muted text sits half a step towards tx (600/700 light, 500/400 dark) so it
+ * reaches 4.5:1 on muted surfaces, and the focus ring and unchecked controls
+ * reach 3:1 against the page (WCAG 1.4.3 and 1.4.11). Mix in oklab: Chromium
+ * treats a Flexoki grey's hue as missing in oklch and tints the mix pink.
  */
 :root {
   --page-padding: --spacing(4);
@@ -213,13 +225,17 @@
   --secondary: var(--flexoki-100);
   --secondary-foreground: var(--flexoki-black);
   --muted: var(--flexoki-100);
-  --muted-foreground: var(--flexoki-600);
+  --muted-foreground: color-mix(
+    in oklab,
+    var(--flexoki-600) 50%,
+    var(--flexoki-700)
+  );
   --accent: var(--flexoki-100);
   --accent-foreground: var(--flexoki-black);
   --destructive: var(--flexoki-red-600);
   --border: var(--flexoki-150);
   --input: var(--flexoki-150);
-  --ring: var(--flexoki-300);
+  --ring: var(--flexoki-500);
   --chart-1: var(--hue-600);
   --chart-2: var(--flexoki-blue-600);
   --chart-3: var(--flexoki-orange-600);
@@ -230,10 +246,18 @@
    * Text uses positive/negative; marks use the chart steps, which keep the
    * pair apart under red-green colour blindness (validated, adjacent dE >= 12).
    */
-  --positive: var(--flexoki-green-600);
+  --positive: var(--flexoki-green-700);
   --negative: var(--flexoki-red-600);
-  --chart-positive: var(--flexoki-green-700);
-  --chart-negative: var(--flexoki-red-300);
+  --chart-positive: color-mix(
+    in oklab,
+    var(--flexoki-green-700) 75%,
+    var(--flexoki-green-800)
+  );
+  --chart-negative: color-mix(
+    in oklab,
+    var(--flexoki-red-300) 80%,
+    var(--flexoki-red-400)
+  );
   --chart-neutral: var(--flexoki-300);
   --sidebar: var(--flexoki-50);
   --sidebar-foreground: var(--flexoki-black);
@@ -242,7 +266,7 @@
   --sidebar-accent: var(--flexoki-100);
   --sidebar-accent-foreground: var(--flexoki-black);
   --sidebar-border: var(--flexoki-150);
-  --sidebar-ring: var(--flexoki-300);
+  --sidebar-ring: var(--flexoki-500);
 
   @variant dark {
     color-scheme: dark;
@@ -257,22 +281,30 @@
     --secondary: var(--flexoki-900);
     --secondary-foreground: var(--flexoki-200);
     --muted: var(--flexoki-900);
-    --muted-foreground: var(--flexoki-500);
+    --muted-foreground: color-mix(
+      in oklab,
+      var(--flexoki-500) 50%,
+      var(--flexoki-400)
+    );
     --accent: var(--flexoki-900);
     --accent-foreground: var(--flexoki-200);
-    --destructive: var(--flexoki-red-400);
+    --destructive: var(--flexoki-red-300);
     --border: var(--flexoki-850);
     --input: var(--flexoki-850);
     --ring: var(--flexoki-600);
     --chart-1: var(--hue-400);
-    --chart-2: var(--flexoki-blue-600);
+    --chart-2: var(--flexoki-blue-500);
     --chart-3: var(--flexoki-orange-400);
     --chart-4: var(--flexoki-purple-400);
     --chart-5: var(--flexoki-cyan-400);
-    --positive: var(--flexoki-green-400);
-    --negative: var(--flexoki-red-400);
-    --chart-positive: var(--flexoki-green-400);
-    --chart-negative: var(--flexoki-red-600);
+    --positive: var(--flexoki-green-300);
+    --negative: var(--flexoki-red-300);
+    --chart-positive: color-mix(
+      in oklab,
+      var(--flexoki-green-400) 50%,
+      var(--flexoki-green-300)
+    );
+    --chart-negative: var(--flexoki-red-500);
     /* Baselines and "Other" stay legible on the dark card. */
     --chart-neutral: var(--flexoki-600);
     --sidebar: var(--flexoki-950);
